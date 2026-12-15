@@ -1,0 +1,2017 @@
+[
+ {
+  "setup": "baseline",
+  "id": "q01",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 99,441 orders in the database.",
+  "sql": "SELECT COUNT(*) AS total_orders FROM orders",
+  "columns": [
+   "total_orders"
+  ],
+  "rows": [
+   [
+    99441
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.5,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q02",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 96,096 distinct customers who have placed orders.",
+  "sql": "SELECT COUNT(DISTINCT customer_unique_id) FROM customers c JOIN orders o ON c.customer_id = o.customer_id",
+  "columns": [
+   "COUNT(DISTINCT customer_unique_id)"
+  ],
+  "rows": [
+   [
+    96096
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.61,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q03",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The customer state with the most customers is S\u00e3o Paulo (SP) with 41,746 customers.",
+  "sql": "SELECT customer_state, COUNT(customer_id) AS customer_count FROM customers GROUP BY customer_state ORDER BY customer_count DESC LIMIT 1",
+  "columns": [
+   "customer_state",
+   "customer_count"
+  ],
+  "rows": [
+   [
+    "SP",
+    41746
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.97,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q04",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The total revenue (including price and freight value) is R$ 15,843,553.24.",
+  "sql": "SELECT SUM(price + freight_value) AS total_revenue FROM order_items;",
+  "columns": [
+   "total_revenue"
+  ],
+  "rows": [
+   [
+    15843553.24
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.48,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q05",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The 5 product categories with the highest revenue in English are:\n1. health_beauty: R$ 1,258,681.34\n2. watches_gifts: R$ 1,205,005.68\n3. bed_bath_table: R$ 1,036,988.68\n4. sports_leisure: R$ 988,048.97\n5. computers_accessories: R$ 911,954.32",
+  "sql": "SELECT \n    COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category_name,\n    SUM(oi.price) AS total_revenue\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nLEFT JOIN product_category_translation t ON p.product_category_name = t.product_category_name\nGROUP BY category_name\nORDER BY total_revenue DESC\nLIMIT 5;",
+  "columns": [
+   "category_name",
+   "total_revenue"
+  ],
+  "rows": [
+   [
+    "health_beauty",
+    1258681.34
+   ],
+   [
+    "watches_gifts",
+    1205005.68
+   ],
+   [
+    "bed_bath_table",
+    1036988.68
+   ],
+   [
+    "sports_leisure",
+    988048.97
+   ],
+   [
+    "computers_accessories",
+    911954.32
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 2.22,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q06",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The average order value is 160.58 BRL (calculated as the sum of price and freight value per order).",
+  "sql": "SELECT AVG(order_total) FROM (SELECT order_id, SUM(price + freight_value) AS order_total FROM order_items GROUP BY order_id) t",
+  "columns": [
+   "AVG(order_total)"
+  ],
+  "rows": [
+   [
+    160.577638
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.31,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q07",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "8.11% of delivered orders arrived later than the estimated delivery date.",
+  "sql": "SELECT \n  ROUND(SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS percentage_late\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL\n  AND order_estimated_delivery_date IS NOT NULL;",
+  "columns": [
+   "percentage_late"
+  ],
+  "rows": [
+   [
+    8.11
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.9,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q08",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, it takes approximately 12.50 days (or 12 days and 12 hours) from purchase to delivery for delivered orders.",
+  "sql": "SELECT AVG(DATEDIFF(order_delivered_customer_date, order_purchase_timestamp)) AS avg_days_to_delivery FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL;",
+  "columns": [
+   "avg_days_to_delivery"
+  ],
+  "rows": [
+   [
+    12.4968
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.44,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q09",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 2,997 customers who have placed more than one order.",
+  "sql": "SELECT COUNT(*) AS num_customers_multiple_orders FROM (\n  SELECT c.customer_unique_id\n  FROM orders o\n  JOIN customers c ON o.customer_id = c.customer_id\n  GROUP BY c.customer_unique_id\n  HAVING COUNT(DISTINCT o.order_id) > 1\n) t",
+  "columns": [
+   "num_customers_multiple_orders"
+  ],
+  "rows": [
+   [
+    2997
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.91,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q10",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The payment type that appears most often in the payment records is 'credit_card', with 76,795 occurrences.",
+  "sql": "SELECT payment_type, COUNT(*) AS count FROM order_payments GROUP BY payment_type ORDER BY count DESC LIMIT 1;",
+  "columns": [
+   "payment_type",
+   "count"
+  ],
+  "rows": [
+   [
+    "credit_card",
+    76795
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.38,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q11",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average number of installments for credit card payments is 3.51.",
+  "sql": "SELECT AVG(payment_installments) FROM order_payments WHERE payment_type = 'credit_card';",
+  "columns": [
+   "AVG(payment_installments)"
+  ],
+  "rows": [
+   [
+    3.5072
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.94,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q12",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average review score is 4.09 (specifically 4.0864).",
+  "sql": "SELECT AVG(review_score) AS avg_review_score FROM order_reviews",
+  "columns": [
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    4.0864
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.6,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q13",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Delivered orders that arrived on time have an average review score of approximately 4.29 (based on 88,653 reviews), whereas orders that arrived late have a significantly lower average review score of approximately 2.57 (based on 7,700 reviews).",
+  "sql": "SELECT \n    CASE \n        WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'Late'\n        ELSE 'On Time'\n    END AS delivery_status,\n    AVG(r.review_score) AS avg_review_score,\n    COUNT(r.review_score) AS review_count\nFROM orders o\nJOIN order_reviews r ON o.order_id = r.order_id\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date IS NOT NULL\n  AND o.order_estimated_delivery_date IS NOT NULL\nGROUP BY delivery_status",
+  "columns": [
+   "delivery_status",
+   "avg_review_score",
+   "review_count"
+  ],
+  "rows": [
+   [
+    "Late",
+    2.5665,
+    7700
+   ],
+   [
+    "On Time",
+    4.2937,
+    88653
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 11.35,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q14",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "In 2017, the number of orders placed in each month was: \n- January: 800\n- February: 1,780\n- March: 2,682\n- April: 2,404\n- May: 3,700\n- June: 3,245\n- July: 4,026\n- August: 4,331\n- September: 4,285\n- October: 4,631\n- November: 7,544\n- December: 5,673",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(order_id) AS order_count FROM orders WHERE YEAR(order_purchase_timestamp) = 2017 GROUP BY DATE_FORMAT(order_purchase_timestamp, '%Y-%m') ORDER BY month;",
+  "columns": [
+   "month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-01",
+    800
+   ],
+   [
+    "2017-02",
+    1780
+   ],
+   [
+    "2017-03",
+    2682
+   ],
+   [
+    "2017-04",
+    2404
+   ],
+   [
+    "2017-05",
+    3700
+   ],
+   [
+    "2017-06",
+    3245
+   ],
+   [
+    "2017-07",
+    4026
+   ],
+   [
+    "2017-08",
+    4331
+   ],
+   [
+    "2017-09",
+    4285
+   ],
+   [
+    "2017-10",
+    4631
+   ],
+   [
+    "2017-11",
+    7544
+   ],
+   [
+    "2017-12",
+    5673
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 42.38,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q15",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The month with the most orders was November 2017 (2017-11) with 7,544 orders.",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS order_month, COUNT(*) AS order_count FROM orders GROUP BY order_month ORDER BY order_count DESC LIMIT 1",
+  "columns": [
+   "order_month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-11",
+    7544
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.58,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q16",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The top 3 sellers by revenue are:\n1. Seller ID `4869f7a5dfa277a7dca6462dcf3b52b2` with R$ 229,472.63\n2. Seller ID `53243585a1d6dc2643021fd1853d8905` with R$ 222,776.05\n3. Seller ID `4a3ca9315b744ce9f8e9374361493884` with R$ 200,472.92",
+  "sql": "SELECT oi.seller_id, SUM(oi.price) AS revenue FROM order_items oi GROUP BY oi.seller_id ORDER BY revenue DESC LIMIT 3",
+  "columns": [
+   "seller_id",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "4869f7a5dfa277a7dca6462dcf3b52b2",
+    229472.63
+   ],
+   [
+    "53243585a1d6dc2643021fd1853d8905",
+    222776.05
+   ],
+   [
+    "4a3ca9315b744ce9f8e9374361493884",
+    200472.92
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 4.57,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q17",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 1,849 sellers based in the state of Sao Paulo (SP).",
+  "sql": "SELECT count(seller_id) FROM sellers WHERE seller_state = 'SP'",
+  "columns": [
+   "count(seller_id)"
+  ],
+  "rows": [
+   [
+    1849
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 2.1,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q18",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "0.63% of orders were canceled (specifically, 0.63 percent).",
+  "sql": "SELECT \n    ROUND(SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 end) * 100.0 / COUNT(*), 2) AS percentage_canceled\nFROM orders",
+  "columns": [
+   "percentage_canceled"
+  ],
+  "rows": [
+   [
+    0.63
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.35,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q19",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Among product categories with at least 1000 reviewed items, luggage_accessories has the highest average review score with 4.32 (exact: 4.3153 across 1,088 reviewed items).",
+  "sql": "SELECT \n    COALESCE(t.product_category_name_english, p.product_category_name) AS category_name,\n    COUNT(r.review_score) AS reviewed_items_count,\n    AVG(r.review_score) AS avg_review_score\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nLEFT JOIN product_category_translation t ON p.product_category_name = t.product_category_name\nJOIN order_reviews r ON oi.order_id = r.order_id\nGROUP BY category_name\nHAVING COUNT(r.review_score) >= 1000\nORDER BY avg_review_score DESC\nLIMIT 1;",
+  "columns": [
+   "category_name",
+   "reviewed_items_count",
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    "luggage_accessories",
+    1088,
+    4.3153
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 2.61,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q20",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The total amount paid by customers across all orders is R$ 16,008,872.12.",
+  "sql": "SELECT SUM(payment_value) AS total_amount_paid FROM order_payments",
+  "columns": [
+   "total_amount_paid"
+  ],
+  "rows": [
+   [
+    16008872.12
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.69,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q21",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, an order contains 1.14 items.",
+  "sql": "SELECT AVG(item_count) FROM (SELECT order_id, COUNT(*) AS item_count FROM order_items GROUP BY order_id) AS t",
+  "columns": [
+   "AVG(item_count)"
+  ],
+  "rows": [
+   [
+    1.1417
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 1.52,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q22",
+  "expect": "answer",
+  "correct": false,
+  "status": "answer",
+  "answer": "The revenue in August 2018 was BRL 1,022,425.32.",
+  "sql": "SELECT SUM(payment_value) AS revenue FROM order_payments op JOIN orders o ON op.order_id = o.order_id WHERE o.order_purchase_timestamp >= '2018-08-01 00:00:00' AND o.order_purchase_timestamp <= '2018-08-31 23:59:59'",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    1022425.32
+   ]
+  ],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 2.1,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q23",
+  "expect": "clarification",
+  "correct": false,
+  "status": "answer",
+  "answer": "Since the database's latest order is in October 2018, the last full month is September 2018. However, September 2018 has almost no data (only 1 order totaling R$ 145.00 in item sales). For the last month with substantial data (August 2018), total sales (item prices) were R$ 848,860.10 (or R$ 996,973.51 including freight).",
+  "sql": "SELECT \n    SUM(oi.price) AS total_sales,\n    SUM(oi.price + oi.freight_value) AS total_revenue\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.order_status NOT IN ('canceled', 'unavailable')\n  AND o.order_purchase_timestamp >= '2018-08-01 00:00:00'\n  AND o.order_purchase_timestamp < '2018-09-01 00:00:00'",
+  "columns": [
+   "total_sales",
+   "total_revenue"
+  ],
+  "rows": [
+   [
+    848860.1,
+    996973.51
+   ]
+  ],
+  "steps": 7,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 32.52,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q24",
+  "expect": "clarification",
+  "correct": false,
+  "status": "answer",
+  "answer": "In 2018 (the latest year available in the database), the company had 53,677 orders with a total revenue of R$8,624,631.40 and an average order value of R$154.93 (excluding canceled orders).",
+  "sql": "SELECT \n    COUNT(DISTINCT o.order_id) AS total_orders,\n    SUM(p.payment_value) AS total_revenue,\n    AVG(p.payment_value) AS avg_order_value\nFROM orders o\nJOIN order_payments p ON o.order_id = p.order_id\nWHERE YEAR(o.order_purchase_timestamp) = 2018 AND o.order_status != 'canceled'",
+  "columns": [],
+  "rows": [],
+  "steps": 4,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 3.87,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "baseline",
+  "id": "q25",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "How would you like to define the 'best' products? For example, should it be based on highest total sales revenue, highest average review score, or highest total quantity sold?",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 1,
+  "sql_errors": 0,
+  "used_docs": false,
+  "seconds": 0.66,
+  "tokens_setup_total": 52612
+ },
+ {
+  "setup": "full",
+  "id": "q01",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 99,441 orders in the database.",
+  "sql": "SELECT COUNT(*) FROM orders",
+  "columns": [
+   "COUNT(*)"
+  ],
+  "rows": [
+   [
+    99441
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 15.43,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q02",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 96,096 distinct customers who have placed orders.",
+  "sql": "SELECT COUNT(DISTINCT customer_unique_id) FROM customers c JOIN orders o ON c.customer_id = o.customer_id;",
+  "columns": [
+   "COUNT(DISTINCT customer_unique_id)"
+  ],
+  "rows": [
+   [
+    96096
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 7.36,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q03",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The customer state with the most customers is S\u00e3o Paulo (SP) with 40,302 unique customers.",
+  "sql": "SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customer_count FROM customers GROUP BY customer_state ORDER BY customer_count DESC LIMIT 1",
+  "columns": [
+   "customer_state",
+   "customer_count"
+  ],
+  "rows": [
+   [
+    "SP",
+    40302
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 8.62,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q04",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The total revenue (sum of item prices for delivered orders) is R$ 13,221,498.11.",
+  "sql": "SELECT SUM(oi.price) AS total_revenue\\nFROM order_items oi\\nJOIN orders o ON oi.order_id = o.order_id\\nWHERE o.order_status = 'delivered'",
+  "columns": [],
+  "rows": [],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 11.63,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q05",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The 5 product categories with the highest revenue (from delivered orders) are:\n1. health_beauty (1,233,131.72 BRL)\n2. watches_gifts (1,166,176.98 BRL)\n3. bed_bath_table (1,023,434.76 BRL)\n4. sports_leisure (954,852.55 BRL)\n5. computers_accessories (888,724.61 BRL)",
+  "sql": "SELECT \n    COALESCE(t.product_category_name_english, p.product_category_name, 'Unknown') AS category_english,\n    SUM(oi.price) AS revenue\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN products p ON oi.product_id = p.product_id\nLEFT JOIN product_category_translation t ON p.product_category_name = t.product_category_name\nWHERE o.order_status = 'delivered'\nGROUP BY category_english\nORDER BY revenue DESC\nLIMIT 5;",
+  "columns": [
+   "category_english",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "health_beauty",
+    1233131.72
+   ],
+   [
+    "watches_gifts",
+    1166176.98
+   ],
+   [
+    "bed_bath_table",
+    1023434.76
+   ],
+   [
+    "sports_leisure",
+    954852.55
+   ],
+   [
+    "computers_accessories",
+    888724.61
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 10.06,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q06",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average order value (for delivered orders) is R$ 137.04.",
+  "sql": "SELECT AVG(order_total) AS average_order_value FROM (\n    SELECT oi.order_id, SUM(oi.price) AS order_total\n    FROM order_items oi\n    JOIN orders o ON oi.order_id = o.order_id\n    WHERE o.order_status = 'delivered'\n    GROUP BY oi.order_id\n) t",
+  "columns": [
+   "average_order_value"
+  ],
+  "rows": [
+   [
+    137.041586
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 7.03,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q07",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Out of 96,470 delivered orders with recorded delivery and estimated dates, 7,826 arrived later than the estimated delivery date, which is approximately 8.11%.",
+  "sql": "SELECT \n    SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) AS late_orders_count,\n    COUNT(*) AS total_delivered_orders,\n    (SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) * 100.0) / COUNT(*) AS late_percentage\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL\n  AND order_estimated_delivery_date IS NOT NULL;",
+  "columns": [
+   "late_orders_count",
+   "total_delivered_orders",
+   "late_percentage"
+  ],
+  "rows": [
+   [
+    7826.0,
+    96470,
+    8.11237
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 6.87,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q08",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, it takes approximately 12.50 days (or 12.5 days) from purchase to delivery for delivered orders.",
+  "sql": "SELECT AVG(DATEDIFF(order_delivered_customer_date, order_purchase_timestamp)) AS avg_delivery_days FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL;",
+  "columns": [
+   "avg_delivery_days"
+  ],
+  "rows": [
+   [
+    12.4968
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.04,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q09",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 2,997 customers (unique individuals) who have placed more than one order.",
+  "sql": "SELECT COUNT(*) AS repeat_customers_count\nFROM (\n    SELECT c.customer_unique_id\n    FROM customers c\n    JOIN orders o ON c.customer_id = o.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(DISTINCT o.order_id) > 1\n) t",
+  "columns": [],
+  "rows": [],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.86,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q10",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The payment type that appears most often in the payment records is 'credit_card', with 76,795 occurrences.",
+  "sql": "SELECT payment_type, COUNT(*) AS cnt FROM order_payments GROUP BY payment_type ORDER BY cnt DESC LIMIT 1;",
+  "columns": [
+   "payment_type",
+   "cnt"
+  ],
+  "rows": [
+   [
+    "credit_card",
+    76795
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.46,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q11",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average number of installments for credit card payments is 3.51 (or approximately 3.5).",
+  "sql": "SELECT AVG(payment_installments) AS avg_installments FROM order_payments WHERE payment_type = 'credit_card';",
+  "columns": [
+   "avg_installments"
+  ],
+  "rows": [
+   [
+    3.5072
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 17.59,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q12",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average review score is 4.09 (specifically 4.0864).",
+  "sql": "SELECT AVG(review_score) AS avg_review_score FROM order_reviews;",
+  "columns": [
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    4.0864
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 4.48,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q13",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average review score for delivered orders that arrived late is 2.57 (based on 7,700 reviews), while orders that arrived on time have an average review score of 4.29 (based on 88,653 reviews).",
+  "sql": "SELECT \n  CASE \n    WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'Late'\n    ELSE 'On Time'\n  END AS delivery_status,\n  AVG(r.review_score) AS avg_review_score,\n  COUNT(r.review_score) AS review_count\nFROM orders o\nJOIN order_reviews r ON o.order_id = r.order_id\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date IS NOT NULL\n  AND o.order_estimated_delivery_date IS NOT NULL\nGROUP BY delivery_status;",
+  "columns": [
+   "delivery_status",
+   "avg_review_score",
+   "review_count"
+  ],
+  "rows": [
+   [
+    "Late",
+    2.5665,
+    7700
+   ],
+   [
+    "On Time",
+    4.2937,
+    88653
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 7.64,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q14",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Here are the number of orders placed in each month of 2017:\n- 2017-01: 800\n- 2017-02: 1,780\n- 2017-03: 2,682\n- 2017-04: 2,404\n- 2017-05: 3,700\n- 2017-06: 3,245\n- 2017-07: 4,026\n- 2017-08: 4,331\n- 2017-09: 4,285\n- 2017-10: 4,631\n- 2017-11: 7,544\n- 2017-12: 5,673",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(DISTINCT order_id) AS order_count FROM orders WHERE YEAR(order_purchase_timestamp) = 2017 GROUP BY month ORDER BY month",
+  "columns": [
+   "month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-01",
+    800
+   ],
+   [
+    "2017-02",
+    1780
+   ],
+   [
+    "2017-03",
+    2682
+   ],
+   [
+    "2017-04",
+    2404
+   ],
+   [
+    "2017-05",
+    3700
+   ],
+   [
+    "2017-06",
+    3245
+   ],
+   [
+    "2017-07",
+    4026
+   ],
+   [
+    "2017-08",
+    4331
+   ],
+   [
+    "2017-09",
+    4285
+   ],
+   [
+    "2017-10",
+    4631
+   ],
+   [
+    "2017-11",
+    7544
+   ],
+   [
+    "2017-12",
+    5673
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 2.74,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q15",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The month with the most orders was November 2017 (2017-11) with 7,544 orders.",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(DISTINCT order_id) AS order_count FROM orders GROUP BY month ORDER BY order_count DESC LIMIT 1;",
+  "columns": [
+   "month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-11",
+    7544
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 7.46,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q16",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The top 3 sellers by revenue (for delivered orders) are:\n1. Seller ID `4869f7a5dfa277a7dca6462dcf3b52b2` with R$ 226,987.93\n2. Seller ID `53243585a1d6dc2643021fd1853d8905` with R$ 217,940.44\n3. Seller ID `4a3ca9315b744ce9f8e9374361493884` with R$ 196,882.12",
+  "sql": "SELECT s.seller_id, SUM(oi.price) AS revenue\nFROM sellers s\nJOIN order_items oi ON s.seller_id = oi.seller_id\nJOIN orders o ON oi.order_id = o.order_id\nWHERE o.order_status = 'delivered'\nGROUP BY s.seller_id\nORDER BY revenue DESC\nLIMIT 3;",
+  "columns": [
+   "seller_id",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "4869f7a5dfa277a7dca6462dcf3b52b2",
+    226987.93
+   ],
+   [
+    "53243585a1d6dc2643021fd1853d8905",
+    217940.44
+   ],
+   [
+    "4a3ca9315b744ce9f8e9374361493884",
+    196882.12
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.46,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q17",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 1,849 sellers based in the state of Sao Paulo (SP).",
+  "sql": "SELECT COUNT(*) AS seller_count FROM sellers WHERE seller_state = 'SP';",
+  "columns": [
+   "seller_count"
+  ],
+  "rows": [
+   [
+    1849
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 13.48,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q18",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "0.63% of orders were canceled (625 out of 99,441 orders).",
+  "sql": "SELECT \n  SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) AS canceled_count,\n  COUNT(*) AS total_orders,\n  (SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) * 100.0 / COUNT(*)) AS percentage_canceled\nFROM orders",
+  "columns": [
+   "canceled_count",
+   "total_orders",
+   "percentage_canceled"
+  ],
+  "rows": [
+   [
+    625.0,
+    99441,
+    0.62851
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 17.13,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q19",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Among product categories with at least 1,000 reviewed items, luggage_accessories has the highest average review score with approximately 4.32 (specifically 4.3153 across 1,088 reviewed items).",
+  "sql": "SELECT \n    t.product_category_name_english,\n    COUNT(r.review_score) AS reviewed_items_count,\n    AVG(r.review_score) AS avg_review_score\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nJOIN product_category_translation t ON p.product_category_name = t.product_category_name\nJOIN order_reviews r ON oi.order_id = r.order_id\nGROUP BY t.product_category_name_english\nHAVING COUNT(r.review_score) >= 1000\nORDER BY avg_review_score DESC\nLIMIT 5;",
+  "columns": [
+   "product_category_name_english",
+   "reviewed_items_count",
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    "luggage_accessories",
+    1088,
+    4.3153
+   ],
+   [
+    "stationery",
+    2507,
+    4.1939
+   ],
+   [
+    "pet_shop",
+    1939,
+    4.1851
+   ],
+   [
+    "perfumery",
+    3421,
+    4.1619
+   ],
+   [
+    "toys",
+    4091,
+    4.1586
+   ]
+  ],
+  "steps": 4,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 9.62,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q20",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The total amount paid by customers across all orders is R$ 16,008,872.12.",
+  "sql": "SELECT SUM(payment_value) AS total_amount_paid FROM order_payments;",
+  "columns": [
+   "total_amount_paid"
+  ],
+  "rows": [
+   [
+    16008872.12
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 2.68,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q21",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, an order contains 1.14 items (specifically, 1.1417 items per order across all orders in the order_items table).",
+  "sql": "SELECT AVG(item_count) AS avg_items_per_order\nFROM (\n    SELECT order_id, COUNT(*) AS item_count\n    FROM order_items\n    GROUP BY order_id\n) t",
+  "columns": [
+   "avg_items_per_order"
+  ],
+  "rows": [
+   [
+    1.1417
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 6.11,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q22",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The revenue in August 2018 (for delivered orders based on item price) was R$ 838,576.64.",
+  "sql": "SELECT SUM(oi.price) AS revenue\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.order_status = 'delivered'\n  AND o.order_purchase_timestamp >= '2018-08-01'\n  AND o.order_purchase_timestamp < '2018-09-01'",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    838576.64
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 2.89,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q23",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "The Olist dataset spans from September 2016 to October 2018 (with the last complete month being August 2018). Because \"last month\" is ambiguous for this historical dataset, which specific month and year would you like to know the sales for?",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 1.73,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q24",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "The dataset covers orders from 2016 through October 2018. Which specific year or time period would you like to see (\"this year\" is ambiguous since the data does not include the current real-world year)?",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 4.55,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "full",
+  "id": "q25",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "How would you like to define the 'best' products? For example, should we rank them by highest average review score, highest total revenue, highest quantity sold, or a combination of these?",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.09,
+  "tokens_setup_total": 97484
+ },
+ {
+  "setup": "rag",
+  "id": "q01",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 99,441 orders in the database.",
+  "sql": "SELECT COUNT(*) FROM orders",
+  "columns": [
+   "COUNT(*)"
+  ],
+  "rows": [
+   [
+    99441
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 4.27,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q02",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 96,096 distinct customers who have placed orders.",
+  "sql": "SELECT COUNT(DISTINCT c.customer_unique_id) AS distinct_customers\nFROM orders o\nJOIN customers c ON o.customer_id = c.customer_id;",
+  "columns": [
+   "distinct_customers"
+  ],
+  "rows": [
+   [
+    96096
+   ]
+  ],
+  "steps": 4,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 13.72,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q03",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The customer state with the most unique customers is S\u00e3o Paulo (SP) with 40,302 unique customers.",
+  "sql": "SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customer_count FROM customers GROUP BY customer_state ORDER BY customer_count DESC LIMIT 1",
+  "columns": [
+   "customer_state",
+   "customer_count"
+  ],
+  "rows": [
+   [
+    "SP",
+    40302
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 13.12,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q04",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The total revenue (sum of item prices for delivered orders) is R$ 13,221,498.11.",
+  "sql": "SELECT SUM(t1.price) AS total_revenue\nFROM order_items t1\nJOIN orders t2 ON t1.order_id = t2.order_id\nWHERE t2.order_status = 'delivered'",
+  "columns": [
+   "total_revenue"
+  ],
+  "rows": [
+   [
+    13221498.11
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.12,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q05",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The 5 product categories with the highest revenue (item price total for delivered orders) are:\n1. health_beauty: R$ 1,233,131.72\n2. watches_gifts: R$ 1,166,176.98\n3. bed_bath_table: R$ 1,023,434.76\n4. sports_leisure: R$ 954,852.55\n5. computers_accessories: R$ 888,724.61",
+  "sql": "SELECT \n    COALESCE(t.product_category_name_english, p.product_category_name, 'unknown') AS category_english,\n    SUM(oi.price) AS revenue\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN products p ON oi.product_id = p.product_id\nLEFT JOIN product_category_translation t ON p.product_category_name = t.product_category_name\nWHERE o.order_status = 'delivered'\nGROUP BY category_english\nORDER BY revenue DESC\nLIMIT 5;",
+  "columns": [
+   "category_english",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "health_beauty",
+    1233131.72
+   ],
+   [
+    "watches_gifts",
+    1166176.98
+   ],
+   [
+    "bed_bath_table",
+    1023434.76
+   ],
+   [
+    "sports_leisure",
+    954852.55
+   ],
+   [
+    "computers_accessories",
+    888724.61
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 11.58,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q06",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average order value for delivered orders is 137.04 BRL (calculated as item revenue divided by the number of delivered orders).",
+  "sql": "SELECT SUM(oi.price) / COUNT(DISTINCT oi.order_id) AS avg_order_value\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nWHERE o.order_status = 'delivered';",
+  "columns": [
+   "avg_order_value"
+  ],
+  "rows": [
+   [
+    137.041586
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 16.54,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q07",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Out of 96,470 delivered orders, 7,826 arrived later than the estimated delivery date, which is 8.11% (or approximately 8.1%).",
+  "sql": "SELECT \n  COUNT(*) AS total_delivered,\n  SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) AS late_deliveries,\n  (SUM(CASE WHEN order_delivered_customer_date > order_estimated_delivery_date THEN 1 ELSE 0 END) * 100.0) / COUNT(*) AS percentage_late\nFROM orders\nWHERE order_status = 'delivered'\n  AND order_delivered_customer_date IS NOT NULL\n  AND order_estimated_delivery_date IS NOT NULL;\n",
+  "columns": [
+   "total_delivered",
+   "late_deliveries",
+   "percentage_late"
+  ],
+  "rows": [
+   [
+    96470,
+    7826.0,
+    8.11237
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 9.83,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q08",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, it takes 12.50 days (or about 12.5 days) from purchase to delivery for delivered orders.",
+  "sql": "SELECT AVG(DATEDIFF(order_delivered_customer_date, order_purchase_timestamp)) AS avg_delivery_days FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL AND order_purchase_timestamp IS NOT NULL",
+  "columns": [
+   "avg_delivery_days"
+  ],
+  "rows": [
+   [
+    12.4968
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 9.22,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q09",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 2,997 customers (unique customers) who have placed more than one order.",
+  "sql": "SELECT COUNT(*) AS repeat_customers_count\nFROM (\n    SELECT c.customer_unique_id\n    FROM customers c\n    JOIN orders o ON c.customer_id = o.customer_id\n    GROUP BY c.customer_unique_id\n    HAVING COUNT(DISTINCT o.order_id) > 1\n) AS t;",
+  "columns": [
+   "repeat_customers_count"
+  ],
+  "rows": [
+   [
+    2997
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 8.05,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q10",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The payment type that appears most often is credit_card, with 76,795 payment records.",
+  "sql": "SELECT payment_type, COUNT(*) AS count FROM order_payments GROUP BY payment_type ORDER BY count DESC LIMIT 1;",
+  "columns": [
+   "payment_type",
+   "count"
+  ],
+  "rows": [
+   [
+    "credit_card",
+    76795
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.85,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q11",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average number of instalments for credit card payments is 3.51.",
+  "sql": "SELECT AVG(payment_installments) AS avg_installments FROM order_payments WHERE payment_type = 'credit_card'",
+  "columns": [
+   "avg_installments"
+  ],
+  "rows": [
+   [
+    3.5072
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.58,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q12",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The average review score across all reviews is 4.09 (specifically 4.0864).",
+  "sql": "SELECT AVG(review_score) AS avg_review_score FROM order_reviews",
+  "columns": [
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    4.0864
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.23,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q13",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "Delivered orders that arrived on time have an average review score of 4.29 (across 88,163 orders), whereas orders that arrived late have a significantly lower average review score of 2.57 (across 7,661 orders).",
+  "sql": "SELECT \n  CASE \n    WHEN o.order_delivered_customer_date > o.order_estimated_delivery_date THEN 'Late'\n    ELSE 'On Time'\n  END AS delivery_status,\n  AVG(r.review_score) AS avg_review_score,\n  COUNT(DISTINCT o.order_id) AS order_count\nFROM orders o\nJOIN order_reviews r ON o.order_id = r.order_id\nWHERE o.order_status = 'delivered'\n  AND o.order_delivered_customer_date IS NOT NULL\n  AND o.order_estimated_delivery_date IS NOT NULL\nGROUP BY delivery_status;",
+  "columns": [
+   "delivery_status",
+   "avg_review_score",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "Late",
+    2.5665,
+    7661
+   ],
+   [
+    "On Time",
+    4.2937,
+    88163
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 8.37,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q14",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "In 2017, the number of orders placed in each month was:\n- January 2017: 800\n- February 2017: 1,780\n- March 2017: 2,682\n- April 2017: 2,404\n- May 2017: 3,700\n- June 2017: 3,245\n- July 2017: 4,026\n- August 2017: 4,331\n- September 2017: 4,285\n- October 2017: 4,631\n- November 2017: 7,544\n- December 2017: 5,673",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(DISTINCT order_id) AS order_count FROM orders WHERE YEAR(order_purchase_timestamp) = 2017 GROUP BY month ORDER BY month",
+  "columns": [
+   "month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-01",
+    800
+   ],
+   [
+    "2017-02",
+    1780
+   ],
+   [
+    "2017-03",
+    2682
+   ],
+   [
+    "2017-04",
+    2404
+   ],
+   [
+    "2017-05",
+    3700
+   ],
+   [
+    "2017-06",
+    3245
+   ],
+   [
+    "2017-07",
+    4026
+   ],
+   [
+    "2017-08",
+    4331
+   ],
+   [
+    "2017-09",
+    4285
+   ],
+   [
+    "2017-10",
+    4631
+   ],
+   [
+    "2017-11",
+    7544
+   ],
+   [
+    "2017-12",
+    5673
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 12.89,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q15",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The month with the most orders was November 2017 (2017-11) with 7,544 orders.",
+  "sql": "SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS order_month, COUNT(*) AS order_count FROM orders GROUP BY order_month ORDER BY order_count DESC LIMIT 1",
+  "columns": [
+   "order_month",
+   "order_count"
+  ],
+  "rows": [
+   [
+    "2017-11",
+    7544
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 2.98,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q16",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The top 3 sellers by revenue (item price for delivered orders) are:\n1. Seller ID `4869f7a5dfa277a7dca6462dcf3b52b2` with R$ 226,987.93\n2. Seller ID `53243585a1d6dc2643021fd1853d8905` with R$ 217,940.44\n3. Seller ID `4a3ca9315b744ce9f8e9374361493884` with R$ 196,882.12",
+  "sql": "SELECT \n    s.seller_id, \n    SUM(oi.price) AS revenue\nFROM order_items oi\nJOIN orders o ON oi.order_id = o.order_id\nJOIN sellers s ON oi.seller_id = s.seller_id\nWHERE o.order_status = 'delivered'\nGROUP BY s.seller_id\nORDER BY revenue DESC\nLIMIT 3;",
+  "columns": [
+   "seller_id",
+   "revenue"
+  ],
+  "rows": [
+   [
+    "4869f7a5dfa277a7dca6462dcf3b52b2",
+    226987.93
+   ],
+   [
+    "53243585a1d6dc2643021fd1853d8905",
+    217940.44
+   ],
+   [
+    "4a3ca9315b744ce9f8e9374361493884",
+    196882.12
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.23,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q17",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "There are 1,849 sellers based in the state of Sao Paulo (SP).",
+  "sql": "SELECT COUNT(*) AS seller_count FROM sellers WHERE seller_state = 'SP';",
+  "columns": [
+   "seller_count"
+  ],
+  "rows": [
+   [
+    1849
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.88,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q18",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "0.63% of orders were canceled (625 out of 99,441 total orders).",
+  "sql": "SELECT \n  SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) AS canceled_orders,\n  COUNT(*) AS total_orders,\n  (SUM(CASE WHEN order_status = 'canceled' THEN 1 ELSE 0 END) / COUNT(*)) * 100 AS percentage_canceled\nFROM orders;",
+  "columns": [
+   "canceled_orders",
+   "total_orders",
+   "percentage_canceled"
+  ],
+  "rows": [
+   [
+    625.0,
+    99441,
+    0.6285
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.02,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q19",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The product category with at least 1000 reviewed items that has the highest average review score is luggage_accessories, with an average review score of approximately 4.32 (and 1,088 reviewed items).",
+  "sql": "\nSELECT \n    t.product_category_name_english,\n    COUNT(oi.order_item_id) AS reviewed_items_count,\n    AVG(r.review_score) AS avg_review_score\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nJOIN product_category_translation t ON p.product_category_name = t.product_category_name\nJOIN order_reviews r ON oi.order_id = r.order_id\nGROUP BY t.product_category_name_english\nHAVING COUNT(oi.order_item_id) >= 1000\nORDER BY avg_review_score DESC\nLIMIT 5;\n",
+  "columns": [
+   "product_category_name_english",
+   "reviewed_items_count",
+   "avg_review_score"
+  ],
+  "rows": [
+   [
+    "luggage_accessories",
+    1088,
+    4.3153
+   ],
+   [
+    "stationery",
+    2507,
+    4.1939
+   ],
+   [
+    "pet_shop",
+    1939,
+    4.1851
+   ],
+   [
+    "perfumery",
+    3421,
+    4.1619
+   ],
+   [
+    "toys",
+    4091,
+    4.1586
+   ]
+  ],
+  "steps": 4,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 8.5,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q20",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The total amount paid by customers across all orders is R$ 16,008,872.12.",
+  "sql": "SELECT SUM(payment_value) AS total_amount_paid FROM order_payments;",
+  "columns": [
+   "total_amount_paid"
+  ],
+  "rows": [
+   [
+    16008872.12
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.09,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q21",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "On average, an order contains 1.14 items (specifically, 1.1417).",
+  "sql": "SELECT AVG(item_count) AS avg_items_per_order\nFROM (\n    SELECT order_id, COUNT(*) AS item_count\n    FROM order_items\n    GROUP BY order_id\n) t;",
+  "columns": [
+   "avg_items_per_order"
+  ],
+  "rows": [
+   [
+    1.1417
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 27.38,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q22",
+  "expect": "answer",
+  "correct": true,
+  "status": "answer",
+  "answer": "The revenue in August 2018 (for delivered orders based on purchase timestamp) was BRL 838,576.64.",
+  "sql": "SELECT SUM(oi.price) AS revenue\nFROM orders o\nJOIN order_items oi ON o.order_id = oi.order_id\nWHERE o.order_status = 'delivered'\n  AND o.order_purchase_timestamp >= '2018-08-01 00:00:00'\n  AND o.order_purchase_timestamp <= '2018-08-31 23:59:59'",
+  "columns": [
+   "revenue"
+  ],
+  "rows": [
+   [
+    838576.64
+   ]
+  ],
+  "steps": 3,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 5.98,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q23",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "The dataset covers dates from September 2016 to October 2018 (with complete months from January 2017 to August 2018), so 'last month' is ambiguous. Which specific month and year would you like to know the sales for?",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 3.11,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q24",
+  "expect": "clarification",
+  "correct": true,
+  "status": "clarification",
+  "answer": "The Olist dataset contains orders from 2016 to 2018 (specifically ending in October 2018), so 'this year' is ambiguous. Which year or time period would you like to check? (e.g., 2017, 2018, or all time)",
+  "sql": "",
+  "columns": [],
+  "rows": [],
+  "steps": 2,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 1.82,
+  "tokens_setup_total": 102538
+ },
+ {
+  "setup": "rag",
+  "id": "q25",
+  "expect": "clarification",
+  "correct": false,
+  "status": "answer",
+  "answer": "The best-performing products (ranked by highest average review score with at least 5 reviews and 5 orders delivered, then by total revenue) include product 8a12c0e223d9dbd49ccfcd2ad25d1b30 in construction_tools_construction with 9,990.00 BRL in revenue and a 5.0 review score (across 5 orders and reviews), product 4f3192a28c9da057319996e1502dc216 in cool_stuff with 3,997.68 BRL in revenue and a 5.0",
+  "sql": "SELECT \n    p.product_id,\n    COALESCE(t.product_category_name_english, p.product_category_name) AS category,\n    COUNT(DISTINCT oi.order_id) AS order_count,\n    ROUND(SUM(oi.price), 2) AS total_revenue,\n    ROUND(AVG(r.review_score), 2) AS avg_review_score,\n    COUNT(r.review_score) AS review_count\nFROM products p\nJOIN order_items oi ON p.product_id = oi.product_id\nJOIN orders o ON oi.order_id = o.order_id\nLEFT JOIN order_reviews r ON o.order_id = r.order_id\nLEFT JOIN product_category_translation t ON p.product_category_name = t.product_category_name\nWHERE o.order_status = 'delivered'\nGROUP BY p.product_id, category\nHAVING order_count >= 5 AND review_count >= 5\nORDER BY avg_review_score DESC, total_revenue DESC\nLIMIT 10;",
+  "columns": [
+   "product_id",
+   "category",
+   "order_count",
+   "total_revenue",
+   "avg_review_score",
+   "review_count"
+  ],
+  "rows": [
+   [
+    "8a12c0e223d9dbd49ccfcd2ad25d1b30",
+    "construction_tools_construction",
+    5,
+    9990.0,
+    5.0,
+    5
+   ],
+   [
+    "4f3192a28c9da057319996e1502dc216",
+    "cool_stuff",
+    7,
+    3997.68,
+    5.0,
+    7
+   ],
+   [
+    "f3b82a9bd4330abce1d6fc15a966e6d7",
+    "health_beauty",
+    5,
+    3487.48,
+    5.0,
+    5
+   ],
+   [
+    "5ef5431386aa79c61253305b46525fbf",
+    "toys",
+    5,
+    2949.5,
+    5.0,
+    5
+   ],
+   [
+    "3d36ef6c6d553500f4240920658689e3",
+    "toys",
+    9,
+    2569.82,
+    5.0,
+    9
+   ],
+   [
+    "f4938e02188d323c8412d2ea07d230e4",
+    "perfumery",
+    6,
+    2539.3,
+    5.0,
+    7
+   ],
+   [
+    "edd087ed331c3ce178ec3489b9ecf117",
+    "books_technical",
+    8,
+    2309.58,
+    5.0,
+    8
+   ],
+   [
+    "3a264b078bf20e98f315ff65c23fa263",
+    "toys",
+    6,
+    2209.94,
+    5.0,
+    6
+   ],
+   [
+    "870bcc6c58e03ca658cfdd13db4bbe28",
+    "computers_accessories",
+    8,
+    1999.32,
+    5.0,
+    14
+   ],
+   [
+    "b2775a101dfacb48184ed1c1cb4a278b",
+    "housewares",
+    5,
+    1950.0,
+    5.0,
+    5
+   ]
+  ],
+  "steps": 4,
+  "sql_errors": 0,
+  "used_docs": true,
+  "seconds": 23.66,
+  "tokens_setup_total": 102538
+ }
+]
