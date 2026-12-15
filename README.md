@@ -54,48 +54,7 @@ Build a working natural-language analytics agent end to end, and measure what ea
 
 ## 🏗️ Architecture
 
-```mermaid
-flowchart TB
-    U[User] --> UI["Streamlit page<br/>app.py"]
-    UI -->|POST /ask| API["FastAPI service<br/>api/main.py"]
-    API --> AG
-
-    subgraph AG["Agent loop: agent/agent.py"]
-        direction TB
-        LLM["LLM client<br/>agent/llm.py"]
-        DEC{"Model chooses<br/>next action"}
-        T1["search_docs"]
-        T2["run_sql"]
-        T3["ask_clarification"]
-        T4["final_answer"]
-        LLM --> DEC
-        DEC --> T1
-        DEC --> T2
-        DEC --> T3
-        DEC --> T4
-        T1 -->|doc chunks| LLM
-        T2 -->|rows or error| LLM
-    end
-
-    LLM <-->|tool calls| GEM[("Gemini API<br/>OpenAI-compatible")]
-
-    subgraph RAG["RAG: agent/rag.py"]
-        DOCS["docs/<br/>8 table docs + business rules"] --> CH["Chunk + embed"]
-        CH --> VDB[("Chroma<br/>vector store")]
-    end
-    T1 --> VDB
-    CH <-->|embeddings| GEM
-
-    subgraph SQL["Safe SQL: agent/sql_tools.py"]
-        C1["1. sqlglot read-only check"] --> C2["2. EXPLAIN plan check"] --> C3["3. Run as read-only user<br/>5 s limit, 200 rows"]
-    end
-    T2 --> C1
-    C3 --> DB[("MySQL<br/>olist database")]
-    C2 --> DB
-
-    T3 --> API
-    T4 --> API
-```
+![Architecture diagram](images/architecture.png)
 
 The FastAPI service owns one agent. For each question the agent loop calls the model, runs whichever tool the model chose, and sends the result back, until the model gives an answer or asks a question. RAG and SQL execution are separate modules, so each can be tested on its own.
 
@@ -166,20 +125,7 @@ The model ends with `final_answer` (answer text plus the SQL used) or with `ask_
 
 ## 🔁 Flow Diagram
 
-```mermaid
-flowchart LR
-    Q[Question] --> M{Model decides}
-    M -->|search_docs| R[RAG: Chroma top 3 chunks]
-    R --> M
-    M -->|run_sql| S[Read-only check]
-    S --> P[EXPLAIN plan check]
-    P -->|too slow| M
-    P --> X[Run query]
-    X -->|error| M
-    X -->|rows| M
-    M -->|ask_clarification| C[Question to user]
-    M -->|final_answer| A[Answer + SQL + rows + steps]
-```
+![Flow diagram](images/flow.png)
 
 
 ## 🧠 How the Agent Makes Decisions

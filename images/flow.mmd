@@ -1,0 +1,12 @@
+flowchart LR
+    Q[Question] --> M{Model decides}
+    M -->|search_docs| R[RAG: Chroma top 3 chunks]
+    R --> M
+    M -->|run_sql| S[Read-only check]
+    S --> P[EXPLAIN plan check]
+    P -->|too slow| M
+    P --> X[Run query]
+    X -->|error| M
+    X -->|rows| M
+    M -->|ask_clarification| C[Question to user]
+    M -->|final_answer| A[Answer + SQL + rows + steps]
