@@ -113,12 +113,13 @@ class DataAnalystAgent:
         else:
             result.answer = result.answer or f"Stopped after {self.config.max_steps} steps without an answer."
 
-        # Attach the data behind the answer: the final_answer SQL if it is
-        # the query we ran, otherwise the last query that ran successfully.
+        # Attach the data behind the answer: the last query that actually ran
+        # and its rows. The model sometimes rewrites the SQL in final_answer
+        # (new aliases, tidied spacing); reporting the query that really ran
+        # keeps the answer, SQL and rows consistent.
         if result.status == "answer" and last_ok:
-            result.sql = result.sql or last_ok[0]
-            if result.sql.strip().rstrip(";") == last_ok[0].strip().rstrip(";"):
-                result.columns, result.rows = last_ok[1].columns, last_ok[1].rows
+            result.sql = last_ok[0]
+            result.columns, result.rows = last_ok[1].columns, last_ok[1].rows
         result.seconds = round(time.time() - start, 2)
         return result
 
