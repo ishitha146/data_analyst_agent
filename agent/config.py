@@ -19,10 +19,15 @@ class Settings:
     mysql_admin_user: str = os.getenv("MYSQL_ADMIN_USER", "root")
     mysql_admin_password: str = os.getenv("MYSQL_ADMIN_PASSWORD", "")
 
-    # OpenAI
-    openai_api_key: str = os.getenv("OPENAI_API_KEY", "")
-    chat_model: str = os.getenv("OPENAI_CHAT_MODEL", "gpt-4o-mini")
-    embedding_model: str = os.getenv("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small")
+    # LLM provider. Any OpenAI-compatible API works: the code uses the OpenAI
+    # Python library and only the base URL changes. Defaults are Google
+    # Gemini's free tier; for OpenAI itself, set LLM_BASE_URL to empty and use
+    # e.g. gpt-4o-mini and text-embedding-3-small.
+    llm_api_key: str = os.getenv("LLM_API_KEY", "")
+    llm_base_url: str = os.getenv("LLM_BASE_URL",
+                                  "https://generativelanguage.googleapis.com/v1beta/openai/")
+    chat_model: str = os.getenv("LLM_CHAT_MODEL", "gemini-3.5-flash-lite")
+    embedding_model: str = os.getenv("LLM_EMBEDDING_MODEL", "gemini-embedding-001")
 
     # Agent limits
     max_steps: int = int(os.getenv("AGENT_MAX_STEPS", "8"))
