@@ -1,0 +1,206 @@
+# Test questions for the agent.
+#
+# expect: answer         the agent should answer; its result is compared with gold_sql
+# expect: clarification  the question is ambiguous; the agent should ask, not guess
+#
+# compare_columns (optional) limits the comparison to some gold columns.
+#
+# docs lists the documentation chunks a good retriever should find for the
+# question (used by eval/retrieval_eval.py).
+#
+# Some questions only have one right answer if you know a business rule from
+# the docs (revenue counts delivered orders, customers are people, categories
+# are in Portuguese). Those test what RAG adds.
+
+- id: q01
+  question: How many orders are in the database?
+  expect: answer
+  gold_sql: SELECT COUNT(*) FROM orders
+  docs: [table:orders]
+
+- id: q02
+  question: How many distinct customers have placed orders?
+  expect: answer
+  gold_sql: SELECT COUNT(DISTINCT customer_unique_id) FROM customers
+  docs: [table:customers, rule:number_of_orders_and_customers]
+
+- id: q03
+  question: Which customer state has the most customers, and how many?
+  expect: answer
+  gold_sql: >
+    SELECT customer_state, COUNT(DISTINCT customer_unique_id) AS customers
+    FROM customers GROUP BY customer_state ORDER BY customers DESC LIMIT 1
+  docs: [table:customers, rule:number_of_orders_and_customers]
+
+- id: q04
+  question: What is the total revenue?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(SUM(i.price), 2) FROM order_items i
+    JOIN orders o ON o.order_id = i.order_id WHERE o.order_status = 'delivered'
+  docs: [rule:revenue, table:order_items]
+
+- id: q05
+  question: Which 5 product categories have the highest revenue? Give English category names.
+  expect: answer
+  gold_sql: >
+    SELECT t.product_category_name_english, ROUND(SUM(i.price), 2) AS revenue
+    FROM order_items i
+    JOIN orders o ON o.order_id = i.order_id
+    JOIN products p ON p.product_id = i.product_id
+    LEFT JOIN product_category_translation t ON t.product_category_name = p.product_category_name
+    WHERE o.order_status = 'delivered'
+    GROUP BY t.product_category_name_english ORDER BY revenue DESC LIMIT 5
+  docs: [rule:product_categories, table:product_category_translation, rule:revenue]
+
+- id: q06
+  question: What is the average order value?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(SUM(i.price) / COUNT(DISTINCT i.order_id), 2) FROM order_items i
+    JOIN orders o ON o.order_id = i.order_id WHERE o.order_status = 'delivered'
+  docs: [rule:average_order_value, rule:revenue]
+
+- id: q07
+  question: What percentage of delivered orders arrived later than the estimated delivery date?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(100 * AVG(order_delivered_customer_date > order_estimated_delivery_date), 2)
+    FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+  docs: [rule:late_deliveries, table:orders]
+
+- id: q08
+  question: On average, how many days does it take from purchase to delivery for delivered orders?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(AVG(DATEDIFF(order_delivered_customer_date, order_purchase_timestamp)), 2)
+    FROM orders WHERE order_status = 'delivered' AND order_delivered_customer_date IS NOT NULL
+  docs: [rule:late_deliveries, table:orders]
+
+- id: q09
+  question: How many customers have placed more than one order?
+  expect: answer
+  gold_sql: >
+    SELECT COUNT(*) FROM (SELECT c.customer_unique_id FROM customers c
+    JOIN orders o ON o.customer_id = c.customer_id
+    GROUP BY c.customer_unique_id HAVING COUNT(DISTINCT o.order_id) > 1) x
+  docs: [rule:repeat_customers, table:customers]
+
+- id: q10
+  question: Which payment type appears most often in the payment records, and how many times?
+  expect: answer
+  gold_sql: >
+    SELECT payment_type, COUNT(*) AS n FROM order_payments
+    GROUP BY payment_type ORDER BY n DESC LIMIT 1
+  docs: [table:order_payments]
+
+- id: q11
+  question: What is the average number of instalments for credit card payments?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(AVG(payment_installments), 2) FROM order_payments WHERE payment_type = 'credit_card'
+  docs: [table:order_payments]
+
+- id: q12
+  question: What is the average review score?
+  expect: answer
+  gold_sql: SELECT ROUND(AVG(review_score), 2) FROM order_reviews
+  docs: [table:order_reviews]
+
+- id: q13
+  question: Compare the average review score of delivered orders that arrived late with those that arrived on time.
+  expect: answer
+  gold_sql: >
+    SELECT (o.order_delivered_customer_date > o.order_estimated_delivery_date) AS late,
+           ROUND(AVG(r.review_score), 2) AS avg_score
+    FROM orders o JOIN order_reviews r ON r.order_id = o.order_id
+    WHERE o.order_status = 'delivered' AND o.order_delivered_customer_date IS NOT NULL
+    GROUP BY late ORDER BY late
+  compare_columns: [1]   # only the two average scores; the late/on time label can be written any way
+  docs: [rule:late_deliveries, table:order_reviews]
+
+- id: q14
+  question: How many orders were placed in each month of 2017?
+  expect: answer
+  gold_sql: >
+    SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(*) AS orders
+    FROM orders WHERE YEAR(order_purchase_timestamp) = 2017 GROUP BY month ORDER BY month
+  docs: [rule:time_periods, table:orders]
+
+- id: q15
+  question: Which month had the most orders, and how many?
+  expect: answer
+  gold_sql: >
+    SELECT DATE_FORMAT(order_purchase_timestamp, '%Y-%m') AS month, COUNT(*) AS orders
+    FROM orders GROUP BY month ORDER BY orders DESC LIMIT 1
+  docs: [rule:time_periods, table:orders]
+
+- id: q16
+  question: Who are the top 3 sellers by revenue? Show seller id and revenue.
+  expect: answer
+  gold_sql: >
+    SELECT i.seller_id, ROUND(SUM(i.price), 2) AS revenue FROM order_items i
+    JOIN orders o ON o.order_id = i.order_id WHERE o.order_status = 'delivered'
+    GROUP BY i.seller_id ORDER BY revenue DESC LIMIT 3
+  docs: [table:sellers, rule:revenue, table:order_items]
+
+- id: q17
+  question: How many sellers are based in the state of Sao Paulo?
+  expect: answer
+  gold_sql: SELECT COUNT(*) FROM sellers WHERE seller_state = 'SP'
+  docs: [table:sellers, rule:states]
+
+- id: q18
+  question: What percentage of orders were canceled?
+  expect: answer
+  gold_sql: SELECT ROUND(100 * AVG(order_status = 'canceled'), 2) FROM orders
+  docs: [table:orders]
+
+- id: q19
+  question: Among product categories with at least 1000 reviewed items, which has the highest average review score? Use the English name.
+  expect: answer
+  gold_sql: >
+    SELECT t.product_category_name_english, ROUND(AVG(r.review_score), 2) AS avg_score
+    FROM order_items i
+    JOIN order_reviews r ON r.order_id = i.order_id
+    JOIN products p ON p.product_id = i.product_id
+    JOIN product_category_translation t ON t.product_category_name = p.product_category_name
+    GROUP BY t.product_category_name_english HAVING COUNT(*) >= 1000
+    ORDER BY avg_score DESC LIMIT 1
+  docs: [rule:product_categories, table:order_reviews, table:product_category_translation]
+
+- id: q20
+  question: What is the total amount paid by customers across all orders?
+  expect: answer
+  gold_sql: SELECT ROUND(SUM(payment_value), 2) FROM order_payments
+  docs: [table:order_payments, rule:revenue]
+
+- id: q21
+  question: On average, how many items does an order contain?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(COUNT(*) / COUNT(DISTINCT order_id), 2) FROM order_items
+  docs: [table:order_items, rule:number_of_orders_and_customers]
+
+- id: q22
+  question: What was the revenue in August 2018?
+  expect: answer
+  gold_sql: >
+    SELECT ROUND(SUM(i.price), 2) FROM order_items i JOIN orders o ON o.order_id = i.order_id
+    WHERE o.order_status = 'delivered' AND DATE_FORMAT(o.order_purchase_timestamp, '%Y-%m') = '2018-08'
+  docs: [rule:revenue, rule:time_periods]
+
+- id: q23
+  question: What were our sales last month?
+  expect: clarification
+  docs: [rule:time_periods, rule:revenue]
+
+- id: q24
+  question: How did we do this year?
+  expect: clarification
+  docs: [rule:time_periods]
+
+- id: q25
+  question: Show me the best products.
+  expect: clarification
+  docs: [table:products, rule:revenue]
