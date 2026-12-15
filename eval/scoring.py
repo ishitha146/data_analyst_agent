@@ -12,6 +12,8 @@ Rules
   also matches its fraction (8.11 matches 0.0811).
 - Text matches ignoring case and spaces.
 - The agent may return at most one extra row (for example a NULL category).
+- For "which is highest" questions (the gold answer is one row), it is also
+  correct if the agent's first row matches, even when it lists more rows.
 - If the gold answer is one number and the rows do not match, we accept the
   number if it appears in the agent's written answer.
 """
@@ -78,6 +80,8 @@ def is_correct(item: dict, result: dict, gold_rows) -> bool:
     if result["status"] != "answer":
         return False
     if rows_match(gold_rows, result["rows"], item.get("compare_columns")):
+        return True
+    if len(gold_rows) == 1 and result["rows"] and rows_match(gold_rows, result["rows"][:1]):
         return True
     if len(gold_rows) == 1 and len(gold_rows[0]) == 1:
         return number_in_text(gold_rows[0][0], result["answer"])

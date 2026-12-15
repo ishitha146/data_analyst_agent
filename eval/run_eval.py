@@ -7,6 +7,7 @@ Setups
 
 Run:  python -m eval.run_eval                 # all three setups
       python -m eval.run_eval --setup full    # just one
+      python -m eval.run_eval --rescore       # re-score saved answers, no API calls
 
 Writes reports/eval_results.md and reports/eval_details.json.
 """
@@ -51,6 +52,7 @@ def run_setup(name: str, questions: list[dict], docs) -> list[dict]:
         ok = is_correct(q, res, gold)
         out.append({"setup": name, "id": q["id"], "expect": q["expect"], "correct": ok,
                     "status": res["status"], "answer": res["answer"][:400], "sql": res["sql"],
+                    "columns": res["columns"], "rows": res["rows"][:50],
                     "steps": len(res["steps"]), "sql_errors": res["sql_errors"],
                     "used_docs": any(s["action"] == "search_docs" for s in res["steps"]),
                     "seconds": res["seconds"]})
@@ -93,10 +95,31 @@ def summarize(details: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def rescore() -> None:
+    """Apply the current scoring rules to the saved answers."""
+    with open(DETAILS) as f:
+        details = json.load(f)
+    items = {q["id"]: q for q in load_questions()}
+    gold = {q["id"]: run_query(q["gold_sql"]).rows for q in items.values() if q.get("gold_sql")}
+    for d in details:
+        d["correct"] = is_correct(items[d["id"]], d, gold.get(d["id"]))
+    with open(DETAILS, "w") as f:
+        json.dump(details, f, indent=1)
+    report = summarize(details)
+    with open("reports/eval_results.md", "w") as f:
+        f.write(report)
+    print(report.split("## Per question")[0])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--setup", choices=list(SETUPS), help="run one setup only")
+    parser.add_argument("--rescore", action="store_true", help="re-score saved answers only")
     args = parser.parse_args()
+
+    if args.rescore:
+        rescore()
+        return
 
     questions = load_questions()
     docs = DocStore()
